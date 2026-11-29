@@ -10,7 +10,7 @@ from ml.fit_model_core import FitnessNeuralNet
 BASE_DIR = Path(__file__).resolve().parent.parent
 
 # Відтворюваний шум під час генерації навчальних відповідей
-np.random.seed(42)
+target_rng = np.random.default_rng(43)
 
 print("=== Training Fitness Model (PHYSICS-BASED TARGETS) ===")
 
@@ -38,62 +38,51 @@ alcohol = df["Alcohol_units_per_week"].values
 calories = (
     10 * weight + 5 * height - 3 * age +
     200 * sleep - 150 * stress - 50 * crp +
-    np.random.normal(0, 200, size=len(df))
+    target_rng.normal(0, 200, size=len(df))
 )
 
 # ---- 2. 1 km run time
 run_1km = (
     8 + 0.03 * rhr - 0.02 * hrv +
     0.2 * stress + 0.1 * crp - 0.3 * sleep +
-    np.random.normal(0, 0.3, size=len(df))
+    target_rng.normal(0, 0.3, size=len(df))
 )
 
 # ---- 3. Cooper distance
 cooper = (
     2.5 + 0.01 * hrv - 0.02 * rhr -
     0.05 * stress - 0.05 * crp + 0.03 * sleep +
-    np.random.normal(0, 0.1, size=len(df))
+    target_rng.normal(0, 0.1, size=len(df))
 )
 
 # ---- 4. Pull-ups
 pullups = (
     10 + 0.05 * testo - 0.03 * weight -
     0.5 * stress - 0.5 * crp +
-    np.random.normal(0, 2, size=len(df))
+    target_rng.normal(0, 2, size=len(df))
 )
 
 # ---- 5. Burpees/hour
 burpees = (
     50 + 0.2 * hrv - 0.1 * rhr -
     1.5 * stress - 1.0 * crp + 2 * sleep +
-    np.random.normal(0, 10, size=len(df))
+    target_rng.normal(0, 10, size=len(df))
 )
 
 # ---- 6. 10 km run
 run_10km = (
     50 + 0.2 * rhr - 0.1 * hrv +
     2 * stress + 1.5 * crp - 1.0 * sleep +
-    np.random.normal(0, 3, size=len(df))
+    target_rng.normal(0, 3, size=len(df))
 )
-
-# ---- 7. Waist change — сильно більше мінусів
-waist = (
-    -1.8 * sleep +
-    -1.0 * hrv +
-    0.6 * stress +
-    0.5 * alcohol +
-    0.7 * crp +
-    0.2 * (weight - 80) +
-    -2.0 +                     # сильне зміщення вниз
-    np.random.normal(0, 0.8, size=len(df))
-)
+waist = 0.5 * (160.0 - hrv) / 30.0 + target_rng.normal(0.0, 0.15, size=len(df))
 
 # ---- 8. Testosterone future
 testosterone_future = (
     testo +
     20 * sleep - 30 * stress -
     10 * alcohol - 15 * crp +
-    np.random.normal(0, 30, size=len(df))
+    target_rng.normal(0, 30, size=len(df))
 )
 
 # ================= STACK & CLIP =================
@@ -106,7 +95,6 @@ y[:, 2] = np.clip(y[:, 2], 1.6, 4.2)   # Cooper test в км (реалістич
 y[:, 3] = np.clip(y[:, 3], 0, 40)
 y[:, 4] = np.clip(y[:, 4], 20, 300)
 y[:, 5] = np.clip(y[:, 5], 30, 120)
-y[:, 6] = np.clip(y[:, 6], -6, 4)      # Waist: більше мінусів
 y[:, 7] = np.clip(y[:, 7], 200, 1000)
 
 print("Generated targets shape:", y.shape)
