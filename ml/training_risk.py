@@ -56,9 +56,9 @@ def predict_risk(hrv, sleep, bp, stress=5.0, crp=1.5, days=7):
     elif risk > 5.0:
         txt = f"Training risk: {risk:.1f}/10. Elevated risk — reduce load, add recovery days."
     elif risk > 2.5:
-        txt = f"Training risk: {risk:.1f}/10. Optimal intensity: {opt_u:.2f}. Moderate risk — monitor HRV and sleep."
+        txt = f"Training risk: {risk:.1f}/10. Moderate risk — monitor HRV and sleep."
     else:
-        txt = f"Training risk: {risk:.1f}/10. Optimal intensity: {opt_u:.2f}. Low risk — normal training allowed."
+        txt = f"Training risk: {risk:.1f}/10. Low risk — normal training allowed."
 
     return risk, txt, opt_u
 
