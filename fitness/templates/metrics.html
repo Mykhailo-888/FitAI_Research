@@ -10,9 +10,9 @@
     </h1>
 
     <div style="background:#fef3c7; padding:18px 24px; border-radius:12px; margin-bottom:45px; color:#92400e; font-size:1.07rem;">
-        <strong>Історія змін прогнозів:</strong><br>
-        Stability — зміни прогнозів цієї браузерної сесії.<br>
-        Synthetic — порівняння з умовними формулами.
+        <strong>Forecast History:</strong><br>
+        Stability — changes in forecasts within this browser session.<br>
+        Synthetic — comparison against heuristic formulas.
         {% if warning %}<p>{{ warning }}</p>{% endif %}
     </div>
 
@@ -31,15 +31,15 @@
             <hr style="margin: 18px 0; border-top: 1px solid #e5e7eb;">
 
             <!-- STABILITY -->
-            <p><strong>Stability Mean:</strong> {{ m.stability_mean|default_if_none:"недоступно" }}</p>
-            <p><strong>Stability STD:</strong> {{ m.stability_std|default_if_none:"недоступно" }}</p>
-            <p><strong>Stability Drift:</strong> {{ m.stability_drift|default_if_none:"недоступно" }}</p>
+            <p><strong>Stability Mean:</strong> {{ m.stability_mean|default_if_none:"unavailable" }}</p>
+            <p><strong>Stability STD:</strong> {{ m.stability_std|default_if_none:"unavailable" }}</p>
+            <p><strong>Stability Drift:</strong> {{ m.stability_drift|default_if_none:"unavailable" }}</p>
 
             <hr style="margin: 18px 0; border-top: 1px solid #e5e7eb;">
 
             <!-- SYNTHETIC -->
-            <p><strong>Synthetic Mean:</strong> {{ m.synthetic_mean|default_if_none:"недоступно" }}</p>
-            <p><strong>Synthetic STD:</strong> {{ m.synthetic_std|default_if_none:"недоступно" }}</p>
+            <p><strong>Synthetic Mean:</strong> {{ m.synthetic_mean|default_if_none:"unavailable" }}</p>
+            <p><strong>Synthetic STD:</strong> {{ m.synthetic_std|default_if_none:"unavailable" }}</p>
 
             <!-- 🔥 HERE IS YOUR NEW BLOCK -->
             <div style="margin-top:10px; padding:10px; background:#eef2ff; border-radius:8px;">
