@@ -382,11 +382,20 @@ def process_onboarding_results(request):
                 raise ValueError("Invalid stress forecast")
         except Exception:
             predicted_stress = None
-            recommendations.append("Прогноз стресу недоступний.")
+            recommendations.append("Stress forecast unavailable.")
 
         risk_stress = (
             initial_stress if predicted_stress is None else predicted_stress
         )
+
+        risk_score = None
+        if crp < 5.0:
+            try:
+                risk_score, risk_text, optimal_intensity = predict_risk(
+                    hrv, sleep, bp, risk_stress, crp
+                )
+            except Exception:
+                risk_text = "Training risk estimate unavailable."
 
         # ====================== WEEKLY TRAINING PLAN ======================
         weekly_plan = weekly_training_plan_optimizer(
@@ -399,7 +408,8 @@ def process_onboarding_results(request):
             training_load_avg=float(data.get("Daily calories (kcal/day)", 2500)),
             age=float(data.get("Age", 30)),
             systolic_bp=bp,
-            resting_bpm=float(data.get("Resting heart rate", 70))
+            resting_bpm=float(data.get("Resting heart rate", 70)),
+            max_hiit_per_week=3 if risk_score is not None and risk_score <= 5.0 else 0,
         )
 
         # ====================== CRP ======================
@@ -413,23 +423,17 @@ def process_onboarding_results(request):
             recommendations.append("URGENT: See a doctor immediately.")
             recommendations.append("Do not train until you get medical clearance.")
         else:
-            weekly_plan['hiit_recommendation'] = "HIIT is allowed"
-
-            try:
-                risk_score, risk_text, optimal_intensity = predict_risk(
-                    hrv, sleep, bp, risk_stress, crp
-                )
-            except:
-                risk_score, risk_text, optimal_intensity = 5.0, "Moderate risk", 1.0
-
             recommendations.append(f"CRP = {crp:.1f} mg/L — within normal range.")
             recommendations.append(risk_text)
-            recommendations.append(f"Recommended training intensity: {optimal_intensity * 100:.0f}% of maximum")
 
-            if optimal_intensity >= 0.85:
-                recommendations.append("You can train at high intensity this week.")
-            else:
-                recommendations.append("Moderate training is recommended.")
+            if risk_score is not None and risk_score <= 5.0:
+                recommendations.append(
+                    f"Recommended training intensity: {optimal_intensity * 100:.0f}% of maximum"
+                )
+                if optimal_intensity >= 0.85:
+                    recommendations.append("You can train at high intensity this week.")
+                else:
+                    recommendations.append("Moderate training is recommended.")
 
         if predicted_stress is not None and predicted_stress >= 7.0:
             recommendations.append(
@@ -501,7 +505,7 @@ def process_onboarding_results(request):
         try:
             model = get_fitness_model("simple")
             if model is None:
-                raise ValueError("Модель не завантажена. Запустіть: python ml/train_model.py")
+                raise ValueError("Fitness model unavailable. Run: python -m ml.train_model")
 
             all_features = [
                 "Age", "Height", "Weight", "Waist circumference", "Emotional stress",
@@ -537,14 +541,14 @@ def process_onboarding_results(request):
 
         except Exception as e:
             print("Fitness model prediction failed:", type(e).__name__, str(e))
-            model_error = "Прогноз моделі недоступний. Вхідні дані збережено без прогнозу."
+            model_error = "Model prediction unavailable. Input data was saved."
             pred = None
             explainability = []
         prediction_with_labels = []
         for i, (label, unit) in enumerate(PREDICTION_LABELS):
             if pred is None:
                 prediction_with_labels.append(
-                    (label, '', 'Прогноз недоступний')
+                    (label, '', 'Prediction unavailable')
                 )
                 continue
 
@@ -559,8 +563,6 @@ def process_onboarding_results(request):
         prediction_list = (
             pred[0].tolist() if pred is not None else [None] * 8
         )
-        prediction_list[6] = None
-
         # Зберігаємо в базу
         UserData.objects.create(
             browser_scope=browser_scope(request),
@@ -627,7 +629,7 @@ def process_onboarding_results(request):
         return render(request, 'results.html', {
             'prediction_with_labels': [],
             'weekly_plan': {},
-            'recommendations': f"Помилка обробки даних:\n• {str(e)}",
+            'recommendations': f"Error processing input data:\n• {str(e)}",
             'model_error': f"CRITICAL ERROR: {str(e)}",
             'explainability': [],
             'feature_impact': []
@@ -713,7 +715,7 @@ def metrics(request):
     ]
     if len(records) < 2:
         return render(request, 'metrics.html', {
-            'results': {}, 'warning': 'Недостатньо записів для порівняння.',
+            'results': {}, 'warning':'Not enough records for comparison',
         })
 
     forecasts = [prediction_values(rec.prediction) for rec in records]
@@ -779,8 +781,8 @@ def metrics(request):
     return render(request, 'metrics.html', {
         'results': results,
         'warning': (
-            'Це евристичні порівняння, а не перевірена точність моделі. '
-            'При нульовій дисперсії нормований дрейф недоступний.'
+            'These comparisons use heuristic reference values. '
+            'Normalized drift is unavailable when forecast variance is zero.'
         ),
     })
 def synthetic_ground_truth(x, i):
