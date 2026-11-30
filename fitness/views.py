@@ -684,26 +684,6 @@ def history(request):
     }
     return render(request, 'history.html', context)
 
-def training_log_view(request):
-    feature_file = Path(r"C:/FitAI_Research/ml/feature_importance.json")
-    training_file = Path(r"C:/FitAI_Research/ml/training_history.json")
-
-    features = {}
-    history = {}
-
-    if feature_file.exists():
-        with open(feature_file, "r", encoding="utf-8") as f:
-            features = json.load(f)
-
-    if training_file.exists():
-        with open(training_file, "r", encoding="utf-8") as f:
-            history = json.load(f)
-
-    return render(request, "training_log.html", {
-        "features": features,
-        "history": history,
-    })
-
 def metrics(request):
     records = list(UserData.objects.filter(
         browser_scope=browser_scope(request)
@@ -722,7 +702,7 @@ def metrics(request):
     results = {}
     for i, name in enumerate(names):
         current = forecasts[-1][i]
-        if i == 6 or current is None:
+        if current is None:
             continue
 
         previous = [p[i] for p in forecasts[:-1] if p[i] is not None]
@@ -806,7 +786,7 @@ def synthetic_ground_truth(x, i):
     elif i == 5:  # 10km Run
         return 65 + stress * 1.5 - (hrv / 2)
     elif i == 6:  # Waist Change
-        return -2.5 - sleep * 0.6 + stress * 0.4 + (weight - 75) * 0.08
+        return 0.5 * (160.0 - hrv) / 30.0
     elif i == 7:  # Testosterone
         return 380 + sleep * 18 - stress * 22 + (hrv / 3)
 
