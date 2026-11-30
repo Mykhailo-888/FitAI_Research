@@ -75,10 +75,7 @@ def prediction_values(raw):
         except (ValueError, TypeError, OverflowError):
             number = None
         values.append(number if number is not None and np.isfinite(number) else None)
-
-    values[6] = None
     return values
-
 
 def home_view(request):
     return render(request, "home.html")
@@ -405,7 +402,6 @@ def process_onboarding_results(request):
             current_hrv=hrv,
             sleep_hours=sleep,
             alcohol_units=alcohol_units,
-            training_load_avg=float(data.get("Daily calories (kcal/day)", 2500)),
             age=float(data.get("Age", 30)),
             systolic_bp=bp,
             resting_bpm=float(data.get("Resting heart rate", 70)),
