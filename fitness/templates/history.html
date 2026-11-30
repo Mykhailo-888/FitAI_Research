@@ -74,10 +74,10 @@ html {
                         <th style="padding:16px;">Waist (cm)</th>
                         <th style="padding:16px;">HRV</th>
                         <th style="padding:16px;">Sleep (h)</th>
-                        <th style="padding:16px;">Початковий стрес</th>
-                        <th style="padding:16px;">Прогноз стресу через 7 днів</th>
+                        <th style="padding:16px;">Initial Stress</th>
+                        <th style="padding:16px;">7-Day Stress Forecast</th>
                         <th style="padding:16px;">CRP</th>
-                        <th style="padding:16px;">Джерела даних</th>
+                        <th style="padding:16px;">Data Sources</th>
                     </tr>
                 </thead>
                 <tbody>
@@ -89,27 +89,27 @@ html {
                         <td style="padding:16px;">
                             {{ record.waist_circumference_cm|default_if_none:"—" }}
                             {% if record.input_sources.waist_circumference_cm == "default" %}
-                                <small>(за замовчуванням)</small>
+                                <small>(default value)</small>
                             {% endif %}
                         </td>
                         <td style="padding:16px;">{{ record.hrv|default_if_none:"—" }}</td>
                         <td style="padding:16px;">{{ record.sleep_hours|default_if_none:"—" }}</td>
-                        <td style="padding:16px;">{{ record.emotional_stress|default_if_none:"невідомий" }}</td>
-                        <td style="padding:16px;">{{ record.predicted_stress_7d|default_if_none:"недоступний" }}</td>
+                        <td style="padding:16px;">{{ record.emotional_stress|default_if_none:"unknown" }}</td>
+                        <td style="padding:16px;">{{ record.predicted_stress_7d|default_if_none:"unavailable" }}</td>
                         <td style="padding:16px;">{{ record.crp_mg_l|default_if_none:"—" }}</td>
                         <td style="padding:16px; text-align:left;">
                             <details>
-                                <summary>Джерела 23 входів</summary>
+                                <summary>Sources for All 23 Inputs</summary>
                                 {% for item in record.input_details %}
                                     <p>
                                         <strong>{{ item.name }}:</strong>
-                                        {{ item.value|default_if_none:"невідомо" }}
+                                        {{ item.value|default_if_none:"unknown" }}
                                         {% if item.source == "default" %}
-                                            — за замовчуванням.
+                                            — default value.
                                         {% elif item.source == "reported" %}
-                                            — введено користувачем.
+                                            — user-entered.
                                         {% else %}
-                                            — джерело невідоме.
+                                            — source unknown.
                                         {% endif %}
                                     </p>
                                 {% endfor %}
