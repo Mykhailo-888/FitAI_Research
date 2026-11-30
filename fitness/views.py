@@ -422,7 +422,14 @@ def process_onboarding_results(request):
             recommendations.append(f"CRP = {crp:.1f} mg/L — within normal range.")
             recommendations.append(risk_text)
 
-            if risk_score is not None and risk_score <= 5.0:
+            if (
+                risk_score is not None
+                and risk_score <= 5.0
+                and (
+                    optimal_intensity < 0.85
+                    or weekly_plan["weekly_hiit_sessions"] > 0
+                )
+            ):
                 recommendations.append(
                     f"Recommended training intensity: {optimal_intensity * 100:.0f}% of maximum"
                 )
