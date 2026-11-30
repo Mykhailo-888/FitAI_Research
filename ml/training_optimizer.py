@@ -37,7 +37,7 @@ def weekly_training_plan_optimizer(
     # Безпечний дефіцит калорій
     kg_to_lose = max(0, current_weight - target_weight)
     kcal_deficit_daily = (kg_to_lose * 7700) / (weeks_left * 7)
-    kcal_deficit_daily = np.clip(kcal_deficit_daily, 150, 700)
+    kcal_deficit_daily = np.clip(kcal_deficit_daily, 150, 700) if kg_to_lose > 0 else 0
 
     # Кількість HIIT з урахуванням ризиків
     hiit_count = max_hiit_per_week
