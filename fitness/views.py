@@ -491,7 +491,7 @@ def process_onboarding_results(request):
         PREDICTION_LABELS = [
             ("Calories Burned", "kcal"), ("1 km Run Time", "min"), ("Cooper Test Distance", "km"),
             ("Max Pull-Ups", "reps"), ("Burpees per Hour", "reps"), ("10 km Run Time", "min"),
-            ("Waist Circumference Change", "cm"), ("Testosterone Level", "ng/dL")
+            ("Predicted Waist Change", "cm"), ("Testosterone Level", "ng/dL")
         ]
 
         model_error = None
@@ -542,23 +542,6 @@ def process_onboarding_results(request):
             explainability = []
         prediction_with_labels = []
         for i, (label, unit) in enumerate(PREDICTION_LABELS):
-            if i == 6:
-                measured_waist = request.session.get(
-                    'onboarding_data', {}
-                ).get('Waist circumference')
-
-                if measured_waist not in (None, '', 'None'):
-                    prediction_with_labels.append((
-                        'Введена талія — не прогноз',
-                        'cm',
-                        round(float(measured_waist), 1)
-                    ))
-                else:
-                    prediction_with_labels.append((
-                        'Зміна талії', '', 'Прогноз недоступний'
-                    ))
-                continue
-
             if pred is None:
                 prediction_with_labels.append(
                     (label, '', 'Прогноз недоступний')
